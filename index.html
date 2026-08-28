@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5D kub – View</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #07060d;
+      overflow: hidden;
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #wrap {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      min-height: 480px;
+      background: #07060d;
+      overflow: hidden;
+    }
+    #canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvas:focus-visible {
+      outline: 2px solid #b985ff;
+      outline-offset: -2px;
+    }
+    .stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1.5px 1.5px at 70% 65%, rgba(255,255,255,0.4), transparent),
+        radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.5), transparent),
+        radial-gradient(1.5px 1.5px at 85% 20%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(1px 1px at 55% 45%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,0.35), transparent);
+      background-repeat: repeat;
+      background-size: 340px 340px;
+      opacity: 0.7;
+    }
+    .top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 22px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+    .top-left {
+      animation: fadeIn 0.7s ease;
+    }
+    .top-left h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #f1eefa;
+      text-shadow: 0 0 24px rgba(178,120,255,0.45);
+    }
+    .top-left p {
+      font-size: 12.5px;
+      color: #8a85a6;
+      margin-top: 2px;
+      letter-spacing: 0.03em;
+    }
+    .btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #f1eefa;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .btn:hover { background: rgba(255,255,255,0.12); }
+    .btn:active { transform: scale(0.96); }
+    .btn:focus-visible { outline: 2px solid #b985ff; outline-offset: 2px; }
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      font-weight: 600;
+      pointer-events: auto;
+    }
+    .bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 16px 20px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+    .slider-wrap span {
+      font-size: 12px;
+      color: #a49dc4;
+    }
+    .slider-wrap input[type="range"] {
+      width: 96px;
+      accent-color: #b985ff;
+    }
+    .hint {
+      position: absolute;
+      left: 50%;
+      top: 62%;
+      transform: translate(-50%, 0);
+      color: #c9c4de;
+      font-size: 13.5px;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      opacity: 0.85;
+      animation: fadeIn 0.8s ease 0.3s both;
+    }
+    .info-box {
+      position: absolute;
+      top: 62px;
+      right: 24px;
+      width: 264px;
+      background: rgba(18,16,28,0.92);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: #ded9ee;
+      font-size: 13px;
+      line-height: 1.55;
+      backdrop-filter: blur(6px);
+      animation: fadeIn 0.35s ease;
+    }
+    .info-box strong {
+      display: block;
+      font-weight: 600;
+      color: #f1eefa;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+<div id="wrap">
+  <div class="stars"></div>
+  <canvas id="canvas" tabindex="0" aria-label="5D kub – suring yoki strelka tugmalarini bosing"></canvas>
+
+  <div class="top">
+    <div class="top-left">
+      <h1>5D kub</h1>
+      <p>penterakt · soya</p>
+    </div>
+    <button class="btn btn-icon" id="infoBtn" aria-label="Maʼlumot">?</button>
+  </div>
+
+  <div class="info-box" id="infoBox" style="display:none;">
+    <strong>Bu nima o'zi?</strong>
+    Ekrandagi shakl — 5 o'lchamli kub (penteract)ning bizning uch o'lchamli
+    dunyomizga tushgan soyasi. U hech qachon bir xil turmaydi, chunki biz
+    ko'rmaydigan yana ikkita o'q bo'ylab ham asta aylanib turibdi.
+  </div>
+
+  <div class="bottom">
+    <button class="btn" id="rotateBtn">to'xtatish</button>
+    <button class="btn" id="resetBtn">qayta tiklash</button>
+    <div class="slider-wrap">
+      <span>sirlilik</span>
+      <input type="range" id="mysterySlider" min="0" max="1" step="0.01" value="0.55">
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- 5D geometry ----------
+const DIM = 5;
+
+function buildPenteract() {
+  const vertices = [];
+  for (let i = 0; i < 32; i++) {
+    const v = [];
+    for (let b = 0; b < DIM; b++) v.push((i >> b) & 1 ? 1 : -1);
+    vertices.push(v);
+  }
+  const edges = [];
+  for (let a = 0; a < vertices.length; a++) {
+    for (let b = a + 1; b < vertices.length; b++) {
+      let diff = 0;
+      for (let k = 0; k < DIM; k++) if (vertices[a][k] !== vertices[b][k]) diff++;
+      if (diff === 1) edges.push([a, b]);
+    }
+  }
+  return { vertices, edges };
+}
+
+function rotate(vec, i, j, angle) {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const out = vec.slice();
+  const vi = vec[i], vj = vec[j];
+  out[i] = vi * c - vj * s;
+  out[j] = vi * s + vj * c;
+  return out;
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+// ---------- DOM ----------
+const canvas = document.getElementById('canvas');
+const wrap = document.getElementById('wrap');
+const ctx = canvas.getContext('2d');
+
+const geom = buildPenteract();
+const { vertices, edges } = geom;
+
+let angle = { a02: 0.4, a12: 0.2, a03: 0, a14: 0, a34: 0 };
+let zoom = 1;
+let autoRotate = true;
+let mystery = 0.55;
+let showInfo = false;
+let hintVisible = true;
+
+let width = 0, height = 0, dpr = 1;
+let rafId = null;
+let lastTime = null;
+
+// Drag state
+let dragging = false;
+let lastX = 0, lastY = 0;
+
+// DOM refs
+const hintEl = document.getElementById('hint');
+const infoBox = document.getElementById('infoBox');
+const infoBtn = document.getElementById('infoBtn');
+const rotateBtn = document.getElementById('rotateBtn');
+const resetBtn = document.getElementById('resetBtn');
+const mysterySlider = document.getElementById('mysterySlider');
+
+// ---------- resize ----------
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = wrap.clientWidth;
+  height = wrap.clientHeight;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+  canvas.style.width = width + 'px';
+  canvas.style.height = height + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#07060d';
+  ctx.fillRect(0, 0, width, height);
+}
+resize();
+window.addEventListener('resize', resize);
+
+// ---------- render ----------
+function render(t) {
+  if (lastTime == null) lastTime = t;
+  const dt = Math.min((t - lastTime) / 1000, 0.05);
+  lastTime = t;
+
+  if (autoRotate) {
+    const speed = 0.15 + mystery * 0.55;
+    angle.a03 += dt * speed * 0.6;
+    angle.a14 += dt * speed * 0.8;
+    angle.a34 += dt * speed * 1.05;
+  }
+
+  // trail
+  ctx.fillStyle = 'rgba(7,6,13,0.15)';
+  ctx.fillRect(0, 0, width, height);
+
+  const cx = width / 2, cy = height / 2;
+  const pixelScale = Math.min(width, height) * 0.19 * zoom;
+
+  const projected = vertices.map((base) => {
+    let v = rotate(base, 0, 2, angle.a02);
+    v = rotate(v, 1, 2, angle.a12);
+    v = rotate(v, 0, 3, angle.a03);
+    v = rotate(v, 1, 4, angle.a14);
+    v = rotate(v, 3, 4, angle.a34);
+
+    const k4 = 4.2;
+    const s4 = k4 / (k4 - v[4]);
+    const hidden4 = v[4];
+    const p4 = [v[0] * s4, v[1] * s4, v[2] * s4, v[3] * s4];
+
+    const k3 = 3.6;
+    const s3 = k3 / (k3 - p4[3]);
+    const hidden3 = p4[3];
+    const p3 = [p4[0] * s3, p4[1] * s3, p4[2] * s3];
+
+    const k2 = 3.0;
+    const s2 = k2 / (k2 - p3[2]);
+    const x = cx + p3[0] * s2 * pixelScale;
+    const y = cy + p3[1] * s2 * pixelScale;
+    const depth = p3[2];
+
+    const colorT = clamp((hidden4 + hidden3) / 2 / 2.0, -1, 1);
+    const hue = lerp(266, 189, (colorT + 1) / 2);
+    const alpha = clamp(0.3 + (depth + 2.2) / 4.4 * 0.7, 0.12, 1);
+    const width_ = clamp(0.6 + (depth + 2.2) / 4.4 * 2.4, 0.4, 3.2);
+
+    return { x, y, hue, alpha, width_ };
+  });
+
+  for (const [a, b] of edges) {
+    const pa = projected[a], pb = projected[b];
+    const hue = (pa.hue + pb.hue) / 2;
+    const alpha = (pa.alpha + pb.alpha) / 2;
+    const w = (pa.width_ + pb.width_) / 2;
+    ctx.strokeStyle = `hsla(${hue}, 90%, 65%, ${alpha})`;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+  }
+
+  rafId = requestAnimationFrame(render);
+}
+
+rafId = requestAnimationFrame(render);
+
+// ---------- events ----------
+canvas.addEventListener('pointerdown', (e) => {
+  dragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  hintVisible = false;
+  hintEl.style.opacity = '0';
+  canvas.setPointerCapture(e.pointerId);
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  angle.a02 += dx * 0.006;
+  angle.a12 += dy * 0.006;
+});
+
+canvas.addEventListener('pointerup', () => { dragging = false; });
+canvas.addEventListener('pointerleave', () => { dragging = false; });
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoom = clamp(zoom * (1 - e.deltaY * 0.001), 0.5, 2.4);
+}, { passive: false });
+
+canvas.addEventListener('keydown', (e) => {
+  const step = 0.12;
+  hintVisible = false;
+  hintEl.style.opacity = '0';
+  if (e.key === 'ArrowLeft') angle.a02 -= step;
+  if (e.key === 'ArrowRight') angle.a02 += step;
+  if (e.key === 'ArrowUp') angle.a12 -= step;
+  if (e.key === 'ArrowDown') angle.a12 += step;
+});
+
+// ---------- UI ----------
+infoBtn.addEventListener('click', () => {
+  showInfo = !showInfo;
+  infoBox.style.display = showInfo ? 'block' : 'none';
+});
+
+rotateBtn.addEventListener('click', () => {
+  autoRotate = !autoRotate;
+  rotateBtn.textContent = autoRotate ? "to'xtatish" : "aylantirish";
+});
+
+resetBtn.addEventListener('click', () => {
+  angle = { a02: 0.4, a12: 0.2, a03: 0, a14: 0, a34: 0 };
+  zoom = 1;
+});
+
+mysterySlider.addEventListener('input', (e) => {
+  mystery = parseFloat(e.target.value);
+});
+
+// ---------- cleanup ----------
+window.addEventListener('beforeunload', () => {
+  if (rafId) cancelAnimationFrame(rafId);
+});
+</script>
+</body>
+</html>
